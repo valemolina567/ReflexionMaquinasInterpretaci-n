@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Figuras Geométricas API</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@300;500;700&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --border: #1f2d45;
+    --accent: #3b82f6;
+    --accent2: #8b5cf6;
+    --green: #10b981;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    padding: 32px 24px;
+  }
+
+  header {
+    max-width: 900px;
+    margin: 0 auto 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+
+  h1 { font-size: 1.5rem; font-weight: 700; }
+  h1 span { color: var(--accent); }
+  .subtitle { font-size: 0.8rem; color: var(--muted); font-weight: 300; }
+
+  .grid {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    margin-top: 14px;
+  }
+
+  select, input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 10px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  select:focus, input:focus { border-color: var(--accent); }
+
+  .params-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  button {
+    margin-top: 18px;
+    width: 100%;
+    padding: 12px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+
+  button:hover { opacity: 0.9; }
+  button:active { transform: scale(0.98); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .result-box {
+    grid-column: 1 / -1;
+    min-height: 140px;
+  }
+
+  .result-content {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.7;
+    min-height: 100px;
+  }
+
+  .result-placeholder { color: var(--muted); font-style: italic; }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  .tag-java   { background: #1e3a5f; color: #60a5fa; }
+  .tag-groovy { background: #1a2e1a; color: #34d399; }
+  .tag-externo { background: #2d1b4e; color: #a78bfa; }
+  .tag-error  { background: #3b1515; color: #f87171; }
+
+  .metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .metric:last-child { border-bottom: none; }
+  .metric-label { color: var(--muted); }
+  .metric-value { font-weight: 600; color: var(--accent); font-size: 1.1rem; }
+
+  .figuras-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .figura-chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 0.78rem;
+    font-family: 'IBM Plex Mono', monospace;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .figura-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .url-bar {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .url-method {
+    color: var(--green);
+    font-weight: 600;
+    margin-right: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⬡</div>
+  <div>
+    <h1>Figuras <span>Geométricas</span> API</h1>
+    <div class="subtitle"><span class="status-dot"></span>Spring Boot · Groovy Runtime · REST</div>
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- ── Panel izquierdo: formulario ── -->
+  <div class="card">
+    <div class="card-title">Calcular Figura</div>
+
+    <div class="url-bar">
+      <span class="url-method">POST</span>localhost:8080/api/figura/calcular
+    </div>
+
+    <label>Figura</label>
+    <select id="selectFigura" onchange="actualizarParams()">
+      <option value="Circulo">Circulo</option>
+      <option value="Cuadrado">Cuadrado</option>
+      <option value="Rectangulo">Rectangulo</option>
+      <option value="Triangulo">Triangulo</option>
+      <option value="Pentagono">Pentagono (Groovy)</option>
+      <option value="Elipse">Elipse (Groovy)</option>
+      <option value="Hexagono">Hexagono (Externo)</option>
+      <option value="Rombo">Rombo (Externo)</option>
+    </select>
+
+    <label>Parámetros</label>
+    <div class="params-grid" id="paramsGrid"></div>
+
+    <button onclick="calcular()" id="btnCalc">Calcular ▶</button>
+  </div>
+
+  <!-- ── Panel derecho: resultado ── -->
+  <div class="card">
+    <div class="card-title">Resultado</div>
+    <div id="resultado" class="result-content">
+      <span class="result-placeholder">El resultado aparecerá aquí después de calcular...</span>
+    </div>
+  </div>
+
+  <!-- ── Figuras disponibles ── -->
+  <div class="card result-box">
+    <div class="card-title">Figuras Disponibles en el Sistema</div>
+    <div class="url-bar">
+      <span class="url-method">GET</span>localhost:8080/api/figuras
+    </div>
+    <div class="figuras-list" id="figurasList">
+      <span style="color: var(--muted); font-size: 0.8rem;">Cargando...</span>
+    </div>
+    <button onclick="cargarFiguras()" style="margin-top: 14px; background: var(--surface); border: 1px solid var(--border); color: var(--text);">
+      Actualizar lista
+    </button>
+  </div>
+
+</div>
+
+<script>
+const PARAMS_CONFIG = {
+  Circulo:    [{ n: "radio",    v: 5 }],
+  Cuadrado:   [{ n: "lado",     v: 4 }],
+  Rectangulo: [{ n: "base",     v: 6 }, { n: "altura", v: 3 }],
+  Triangulo:  [{ n: "lado1",    v: 4 }, { n: "lado2",  v: 4 }, { n: "lado3", v: 4 }, { n: "altura", v: 3 }],
+  Pentagono:  [{ n: "lado",     v: 6 }],
+  Elipse:     [{ n: "semiEjeA", v: 5 }, { n: "semiEjeB", v: 3 }],
+  Hexagono:   [{ n: "lado",     v: 4 }],
+  Rombo:      [{ n: "diagonal1",v: 8 }, { n: "diagonal2", v: 6 }],
+};
+
+function actualizarParams() {
+  const figura = document.getElementById('selectFigura').value;
+  const grid   = document.getElementById('paramsGrid');
+  const config = PARAMS_CONFIG[figura] || [];
+  grid.innerHTML = config.map(p => `
+    <div>
+      <label style="margin-top:0">${p.n}</label>
+      <input type="number" id="param_${p.n}" value="${p.v}" step="0.1">
+    </div>
+  `).join('');
+}
+
+async function calcular() {
+  const figura  = document.getElementById('selectFigura').value;
+  const config  = PARAMS_CONFIG[figura] || [];
+  const params  = {};
+  config.forEach(p => {
+    const el = document.getElementById('param_' + p.n);
+    if (el) params[p.n] = parseFloat(el.value);
+  });
+
+  const btn = document.getElementById('btnCalc');
+  btn.disabled = true;
+  btn.textContent = 'Calculando...';
+
+  try {
+    const res  = await fetch('http://localhost:8080/api/figura/calcular', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ clase: figura, parametros: params })
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      document.getElementById('resultado').innerHTML = `
+        <span class="tag tag-error">ERROR</span><br><br>
+        <span style="color:#f87171">${data.error}</span><br><br>
+        <span style="color:var(--muted)">${data.ayuda || ''}</span>
+      `;
+    } else {
+      const origenTag = data.origen === 'JAVA_NATIVO'
+        ? `<span class="tag tag-java">Java Nativo</span>`
+        : data.origen === 'GROOVY_LOCAL'
+        ? `<span class="tag tag-groovy">Groovy Local</span>`
+        : `<span class="tag tag-externo">Groovy Externo</span>`;
+
+      document.getElementById('resultado').innerHTML = `
+        <div style="margin-bottom:14px">
+          <strong>${data.figura}</strong> ${origenTag}
+        </div>
+        <div class="metric">
+          <span class="metric-label">Perímetro</span>
+          <span class="metric-value">${data.perimetro}</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Área</span>
+          <span class="metric-value">${data.area}</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Origen</span>
+          <span style="color:var(--muted);font-size:0.8rem">${data.origen}</span>
+        </div>
+      `;
+    }
+  } catch (e) {
+    document.getElementById('resultado').innerHTML = `
+      <span class="tag tag-error">SIN CONEXIÓN</span><br><br>
+      <span style="color:var(--muted);font-size:0.82rem">
+        No se pudo conectar con el servidor.<br>
+        Asegúrate de que Spring Boot está corriendo en el puerto 8080.<br><br>
+        Ejecuta: <code style="color:#60a5fa">mvn spring-boot:run</code>
+      </span>
+    `;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Calcular ▶';
+}
+
+async function cargarFiguras() {
+  const lista = document.getElementById('figurasList');
+  lista.innerHTML = '<span style="color:var(--muted);font-size:0.8rem">Cargando...</span>';
+  try {
+    const res  = await fetch('http://localhost:8080/api/figuras');
+    const data = await res.json();
+    lista.innerHTML = data.figuras.map(f => `
+      <span class="figura-chip" onclick="seleccionarFigura('${f}')">${f}</span>
+    `).join('');
+  } catch {
+    lista.innerHTML = '<span style="color:var(--muted);font-size:0.8rem">Servidor no disponible. Inicia Spring Boot primero.</span>';
+  }
+}
+
+function seleccionarFigura(nombre) {
+  const sel = document.getElementById('selectFigura');
+  if ([...sel.options].some(o => o.value === nombre)) {
+    sel.value = nombre;
+    actualizarParams();
+  }
+}
+
+// Inicializar
+actualizarParams();
+cargarFiguras();
+</script>
+</body>
+</html>
